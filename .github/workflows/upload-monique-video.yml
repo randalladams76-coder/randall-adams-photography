@@ -1,11 +1,8 @@
 name: Upload Monique family session video
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - ".github/workflows/upload-monique-video.yml"
+  schedule:
+    - cron: "*/5 * * * *"
 
 permissions:
   contents: write
@@ -32,11 +29,29 @@ jobs:
           test "$(stat -c%s videos/monique-family-session.mp4)" -gt 1000000
           ls -lh videos/monique-family-session.mp4
 
-      - name: Commit video to website repository
+      - name: Point website player to local MP4 and remove temporary workflow
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          page = Path("behind-the-portrait.html")
+          html = page.read_text(encoding="utf-8")
+          old = "https://at.adobe.com/6kEGMscMEv4NKZ1e"
+          new = "videos/monique-family-session.mp4"
+          if old not in html:
+              raise SystemExit("Expected temporary Adobe preview URL was not found; stopping without changing the page.")
+          html = html.replace(old, new)
+          page.write_text(html, encoding="utf-8")
+          if old in page.read_text(encoding="utf-8"):
+              raise SystemExit("Adobe preview URL still remains in the page.")
+          PY
+          git rm .github/workflows/upload-monique-video.yml
+
+      - name: Commit video and player update
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add videos/monique-family-session.mp4
-          git commit -m "Add Monique family session BTS video"
+          git add videos/monique-family-session.mp4 behind-the-portrait.html
+          git commit -m "Host Monique BTS video directly on the website"
           git push origin HEAD:main
