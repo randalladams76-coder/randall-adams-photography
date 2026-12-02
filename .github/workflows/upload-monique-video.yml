@@ -1,0 +1,42 @@
+name: Upload Monique family session video
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/upload-monique-video.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  upload-video:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out website
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Download optimised MP4
+        env:
+          VIDEO_URL: "https://storage.googleapis.com/vidiq-user-videos/80bdde38-f34a-4774-981f-f199a806a3da/da56442b-5620-47e1-9159-08948f9f7812.mp4?GoogleAccessId=ai-proxy-20261001%40studious-pen-429.vid.io.iam.gserviceaccount.com&Expires=1796841306&Signature=QVb1a9JHeWIcTNkMvVGRnONuw%2FhfZJGBLcj32nfOfilVxgiXJjlNROJ8Z34AwDyVpW3Ub8h2jRsrzjgTrxZxMztG4zMAjZh5YyX%2BZ%2FQhmTBV1WHLKMCfHz5YSLyoMhdmwD6HyRCrQ5YNyncUDhsFgdvpOZMrpIb8M5R%2B%2Bc1X8MdT%2Fsuak7wOAKgpEgdJTDd0LCpDqWU%2FnfWvfI1II7jxyoJJZsSXAoFqVBmuU8RT4gb4CwrJRFoYDCDOew3YLkO6lBziVSrQ9RHixWRr0557fG82wpRgBnHnjyGyYQGWTwwarFSqCWeUZiqv2rovvQUI04cptTnfJOGWZT2AWzi2yw%3D%3D"
+        run: |
+          set -euo pipefail
+          echo "::add-mask::$VIDEO_URL"
+          mkdir -p videos
+          curl --fail --location --retry 3 --retry-delay 2 "$VIDEO_URL" -o videos/monique-family-session.mp4
+          test -s videos/monique-family-session.mp4
+          test "$(stat -c%s videos/monique-family-session.mp4)" -gt 1000000
+          ls -lh videos/monique-family-session.mp4
+
+      - name: Commit video to website repository
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add videos/monique-family-session.mp4
+          git commit -m "Add Monique family session BTS video"
+          git push origin HEAD:main
