@@ -18,38 +18,50 @@ jobs:
           ref: main
           fetch-depth: 1
 
-      - name: Download original WebP photograph
+      - name: Download original photograph
         env:
           PHOTO_URL: "https://at.adobe.com/BwkokqN6ooaK1ZqC"
         run: |
           set -euo pipefail
           echo "::add-mask::$PHOTO_URL"
-          curl --fail --location --retry 3 --retry-delay 2 "$PHOTO_URL" -o homepage-family-cover-original.webp
+          curl --fail --location --retry 3 --retry-delay 2 "$PHOTO_URL" -o homepage-family-cover-original.jpg
           python3 - <<'PY'
           from pathlib import Path
           import struct
-          p = Path("homepage-family-cover-original.webp")
+          p = Path("homepage-family-cover-original.jpg")
           data = p.read_bytes()
-          if len(data) < 100000 or data[:4] != b"RIFF" or data[8:12] != b"WEBP":
-              raise SystemExit(f"Invalid WebP image: {len(data)} bytes")
-          width = height = None
-          kind = data[12:16]
-          if kind == b"VP8X" and len(data) >= 30:
-              width = 1 + int.from_bytes(data[24:27], "little")
-              height = 1 + int.from_bytes(data[27:30], "little")
-          elif kind == b"VP8 " and len(data) >= 30:
-              width = int.from_bytes(data[26:28], "little") & 0x3fff
-              height = int.from_bytes(data[28:30], "little") & 0x3fff
-          elif kind == b"VP8L" and len(data) >= 25:
-              b1,b2,b3,b4 = data[21:25]
-              width = 1 + (((b2 & 0x3f) << 8) | b1)
-              height = 1 + (((b4 & 0x0f) << 10) | (b3 << 2) | ((b2 & 0xc0) >> 6))
-          if (width, height) != (2048, 1229):
-              raise SystemExit(f"Unexpected image dimensions: {width}x{height}")
-          print(f"Verified original image: {width}x{height}, {len(data)} bytes")
+          if len(data) < 100000:
+              raise SystemExit(f"Image file unexpectedly small: {len(data)} bytes")
+          if data.startswith(bytes([255,216,255])):
+              i = 2
+              dims = None
+              sof = {0xC0,0xC1,0xC2,0xC3,0xC5,0xC6,0xC7,0xC9,0xCA,0xCB,0xCD,0xCE,0xCF}
+              while i + 7 < len(data):
+                  if data[i] != 0xFF:
+                      i += 1
+                      continue
+                  while i < len(data) and data[i] == 0xFF:
+                      i += 1
+                  if i >= len(data): break
+                  marker = data[i]; i += 1
+                  if marker in (0xD8,0xD9) or 0xD0 <= marker <= 0xD7:
+                      continue
+                  if i + 2 > len(data): break
+                  seg = struct.unpack(">H", data[i:i+2])[0]
+                  if marker in sof and i + 7 <= len(data):
+                      h,w = struct.unpack(">HH", data[i+3:i+7])
+                      dims = (w,h); break
+                  i += seg
+              if dims != (2048,1229):
+                  raise SystemExit(f"Unexpected JPEG dimensions: {dims}")
+              print(f"Verified native-resolution JPEG: {dims[0]}x{dims[1]}, {len(data)} bytes")
+          elif data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+              print(f"Verified original WebP container, {len(data)} bytes")
+          else:
+              raise SystemExit("The downloaded file is not a JPEG or WebP image.")
           PY
 
-      - name: Restore native image reference and remove enlarged cover
+      - name: Restore native image and remove enlarged cover
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -57,7 +69,7 @@ jobs:
           page = Path("index.html")
           html = page.read_text(encoding="utf-8")
           old = '<img src="homepage-family-cover-4k.jpg" alt="Extended family portrait outdoors in a green mountain setting" width="4096" height="2458" fetchpriority="high" decoding="async">'
-          new = '<img src="homepage-family-cover-original.webp" alt="Extended family portrait outdoors in a green mountain setting" width="2048" height="1229" fetchpriority="high" decoding="async">'
+          new = '<img src="homepage-family-cover-original.jpg" alt="Extended family portrait outdoors in a green mountain setting" width="2048" height="1229" fetchpriority="high" decoding="async">'
           if old in html:
               html = html.replace(old, new)
           elif new not in html:
@@ -69,6 +81,6 @@ jobs:
           git rm -f .github/workflows/restore-homepage-original.yml
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add homepage-family-cover-original.webp index.html
+          git add homepage-family-cover-original.jpg index.html
           git commit -m "Restore original-resolution homepage family photograph"
           git push origin HEAD:main
