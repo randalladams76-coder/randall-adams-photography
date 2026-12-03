@@ -30,7 +30,7 @@ jobs:
           import struct
           p = Path("homepage-family-cover-4k.jpg")
           data = p.read_bytes()
-          if len(data) < 1500000 or not data.startswith(b"\\xff\\xd8\\xff"):
+          if len(data) < 1500000 or not data.startswith(bytes([255,216,255])):
               raise SystemExit(f"Invalid or incomplete JPEG: {len(data)} bytes")
           i = 2
           dims = None
