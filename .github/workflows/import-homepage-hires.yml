@@ -1,6 +1,9 @@
 name: Replace homepage cover with full-resolution image
 
 on:
+  push:
+    paths:
+      - ".github/workflows/import-homepage-hires.yml"
   schedule:
     - cron: "*/5 * * * *"
 
