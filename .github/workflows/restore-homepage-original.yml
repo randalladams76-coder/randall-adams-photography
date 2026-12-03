@@ -20,11 +20,11 @@ jobs:
 
       - name: Download original photograph
         env:
-          PHOTO_URL: "https://at.adobe.com/BwkokqN6ooaK1ZqC"
+          PHOTO_URL: "https://at.adobe.com/o0J97Kl8ETjiGfid"
         run: |
           set -euo pipefail
           echo "::add-mask::$PHOTO_URL"
-          curl --fail --location --retry 3 --retry-delay 2 "$PHOTO_URL" -o homepage-family-cover-original.jpg
+          curl --fail --location --retry 3 --retry-delay 2 "$PHOTO_URL" -o homepage-family-cover-original.webp
           python3 - <<'PY'
           from pathlib import Path
           import struct
