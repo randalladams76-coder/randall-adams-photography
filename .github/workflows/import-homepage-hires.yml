@@ -1,0 +1,73 @@
+name: Replace homepage cover with full-resolution image
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  replace-cover:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out website
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Download full-resolution homepage cover
+        env:
+          PHOTO_URL: "https://at.adobe.com/rCFdb1hdfvTNzydf"
+        run: |
+          set -euo pipefail
+          echo "::add-mask::$PHOTO_URL"
+          curl --fail --location --retry 3 --retry-delay 2 "$PHOTO_URL" -o homepage-family-cover.jpg
+          test -s homepage-family-cover.jpg
+          python3 - <<'PY'
+          from pathlib import Path
+          import struct
+
+          p = Path("homepage-family-cover.jpg")
+          data = p.read_bytes()
+          if len(data) < 300000 or not data.startswith(b"\xff\xd8\xff"):
+              raise SystemExit(f"Downloaded file is not the expected full-quality JPEG: {len(data)} bytes")
+
+          i = 2
+          dimensions = None
+          sof_markers = {0xC0,0xC1,0xC2,0xC3,0xC5,0xC6,0xC7,0xC9,0xCA,0xCB,0xCD,0xCE,0xCF}
+          while i + 4 < len(data):
+              if data[i] != 0xFF:
+                  i += 1
+                  continue
+              while i < len(data) and data[i] == 0xFF:
+                  i += 1
+              if i >= len(data):
+                  break
+              marker = data[i]
+              i += 1
+              if marker in (0xD8,0xD9) or 0xD0 <= marker <= 0xD7:
+                  continue
+              if i + 2 > len(data):
+                  break
+              seg_len = struct.unpack(">H", data[i:i+2])[0]
+              if marker in sof_markers and i + 7 <= len(data):
+                  height, width = struct.unpack(">HH", data[i+3:i+7])
+                  dimensions = (width, height)
+                  break
+              i += seg_len
+          if not dimensions or dimensions[0] < 2000 or dimensions[1] < 1200:
+              raise SystemExit(f"Image dimensions are too small: {dimensions}")
+          print(f"Verified full-resolution JPEG: {dimensions[0]}x{dimensions[1]}, {len(data)} bytes")
+          PY
+
+      - name: Replace image and remove one-time workflow
+        run: |
+          set -euo pipefail
+          git rm .github/workflows/import-homepage-hires.yml
+          git add homepage-family-cover.jpg
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Replace homepage cover with full-resolution family portrait"
+          git push origin HEAD:main
