@@ -1,0 +1,100 @@
+name: Publish full-resolution homepage family portrait
+
+on:
+  push:
+    paths:
+      - ".github/workflows/publish-homepage-original.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  publish-original:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out website
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Download and verify full-resolution JPEG
+        env:
+          PHOTO_URL: "https://at.adobe.com/bm8v6ZRyyOUCjWyT"
+        run: |
+          set -euo pipefail
+          echo "::add-mask::$PHOTO_URL"
+          curl --fail --location --retry 3 --retry-delay 2 "$PHOTO_URL" -o homepage-family-cover.jpg
+          python3 - <<'PY'
+          from pathlib import Path
+          import struct
+
+          p = Path("homepage-family-cover.jpg")
+          data = p.read_bytes()
+          if len(data) < 5_000_000 or data[:3] != bytes([255, 216, 255]):
+              raise SystemExit(f"Not the expected original JPEG: {len(data)} bytes")
+
+          i = 2
+          dims = None
+          sof = {0xC0,0xC1,0xC2,0xC3,0xC5,0xC6,0xC7,0xC9,0xCA,0xCB,0xCD,0xCE,0xCF}
+          while i + 7 < len(data):
+              if data[i] != 0xFF:
+                  i += 1
+                  continue
+              while i < len(data) and data[i] == 0xFF:
+                  i += 1
+              if i >= len(data):
+                  break
+              marker = data[i]
+              i += 1
+              if marker in (0xD8,0xD9) or 0xD0 <= marker <= 0xD7:
+                  continue
+              if i + 2 > len(data):
+                  break
+              seg = struct.unpack(">H", data[i:i+2])[0]
+              if marker in sof and i + 7 <= len(data):
+                  height, width = struct.unpack(">HH", data[i+3:i+7])
+                  dims = (width, height)
+                  break
+              i += seg
+
+          if dims != (5038, 3776):
+              raise SystemExit(f"Unexpected JPEG dimensions: {dims}")
+          print(f"Verified original photograph: {dims[0]}x{dims[1]}, {len(data)} bytes")
+          PY
+
+      - name: Point homepage and social previews to the original, clean up variants
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+
+          page = Path("index.html")
+          html = page.read_text(encoding="utf-8")
+
+          old_hero = '<img src="homepage-family-cover-original.webp" alt="Extended family portrait outdoors in a green mountain setting" width="2048" height="1229" fetchpriority="high" decoding="async">'
+          new_hero = '<img src="homepage-family-cover.jpg" alt="Black and white extended family portrait by Randall Adams Photography" width="5038" height="3776" fetchpriority="high" decoding="async">'
+
+          if old_hero in html:
+              html = html.replace(old_hero, new_hero)
+          elif new_hero not in html:
+              raise SystemExit("Expected previous homepage hero reference not found; stopping without changing the page.")
+
+          html = html.replace('content="https://randalladamsphotography.co.za/?v=6"', 'content="https://randalladamsphotography.co.za/?v=7"')
+          html = html.replace('content="Extended family portrait outdoors in a green mountain setting"', 'content="Black and white extended family portrait by Randall Adams Photography"')
+
+          if 'og:image" content="https://randalladamsphotography.co.za/homepage-family-cover.jpg"' not in html:
+              raise SystemExit("Open Graph image is not pointing to the homepage cover.")
+          if 'twitter:image" content="https://randalladamsphotography.co.za/homepage-family-cover.jpg"' not in html:
+              raise SystemExit("Twitter image is not pointing to the homepage cover.")
+
+          page.write_text(html, encoding="utf-8")
+          PY
+
+          git rm -f homepage-family-cover-original.webp homepage-family-cover-4k.jpg || true
+          git rm -f .github/workflows/publish-homepage-original.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add homepage-family-cover.jpg index.html
+          git commit -m "Publish original-resolution family portrait on homepage"
+          git push origin HEAD:main
