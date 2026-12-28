@@ -470,3 +470,16 @@
     font-size: 12px;
   }
 }
+
+
+/* Slightly larger philosophy body copy for comfortable reading */
+.pp-philosophy-copy {
+  font-size: clamp(14px, 1.15vw, 16px);
+  line-height: 1.95;
+}
+
+@media (max-width: 620px) {
+  .pp-philosophy-copy {
+    font-size: 14px;
+  }
+}
