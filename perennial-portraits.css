@@ -494,3 +494,37 @@
     padding-top: 18px;
   }
 }
+
+
+/* Perennial Portraits film */
+.pp-film-section {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: clamp(42px, 6vw, 76px) 5% clamp(50px, 6vw, 82px);
+  display: grid;
+  gap: 18px;
+}
+.pp-film-section > .gallery-page-kicker {
+  margin: 0;
+  text-align: center;
+}
+.pp-film-frame {
+  width: 100%;
+  overflow: hidden;
+  background: #080706;
+  border: 1px solid rgba(188, 169, 148, .18);
+}
+.pp-film-frame video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  background: #080706;
+}
+@media (max-width: 620px) {
+  .pp-film-section {
+    padding: 38px 4% 48px;
+    gap: 14px;
+  }
+}
