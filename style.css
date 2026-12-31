@@ -1145,3 +1145,16 @@ footer > span {
   .behind-film-copy h2 { font-size:38px; }
   .behind-film-copy > p:not(.eyebrow):not(.behind-film-byline) { font-size:14px; line-height:1.85; }
 }
+
+
+/* Perennial Portraits homepage links */
+.portrait-feature-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 15px;
+  margin-top: 12px;
+}
+.portrait-feature-links .underlink {
+  margin-top: 0;
+}
