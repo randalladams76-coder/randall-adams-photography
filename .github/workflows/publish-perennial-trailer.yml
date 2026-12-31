@@ -1,0 +1,48 @@
+name: Publish Perennial Portraits trailer
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/publish-perennial-trailer.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  publish-trailer:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the website
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Download the original trailer
+        env:
+          VIDEO_URL: "https://storage.googleapis.com/vidiq-user-videos/80bdde38-f34a-4774-981f-f199a806a3da/09b0e91d-15ab-418f-9a4f-2117fcac46a3.mp4?GoogleAccessId=ai-proxy-20261001%40studious-pen-429.vid.io.iam.gserviceaccount.com&Expires=1799311663&Signature=OacgDz0U6%2BwglyLH0Yoa8sjeTG3Td4isZSBE%2Bk9P1EfRMAa66q1rxu6G9HsZ36I1SwN69ugdHrYYgk767TunyqpbiVt0gXWBFng1VG0A1xjaZS96S1Rc%2B1TEKY5g5tS7eOUUfiF9ZN8FDTDJRVs5kPjUNQF3AgA2go3QkrNauQ16jIgV3LuTUDw6TTkS5wTbmb92zmxm3kw4mQOWUhDXeXFtxvMvcMvvsdYPQKGVMP%2FegIwn9E75QcOBUM5rIlrKfaZ1eBq%2Bw58nRNuurAsIqEE1fflc0q33sxgTS7i2hcsZ7n3olxSIpecyn6LMCEWKpOZUboavMdpEMzPUCPWdQg%3D%3D"
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/perennial-trailer
+          VIDEO_PATH="/tmp/perennial-trailer/perennial-portraits-trailer.mp4"
+          curl --fail --location --retry 3 --retry-delay 2 "$VIDEO_URL" --output "$VIDEO_PATH"
+          ACTUAL_SIZE="$(stat -c%s "$VIDEO_PATH")"
+          test "$ACTUAL_SIZE" -eq 125945634
+          file "$VIDEO_PATH"
+          ls -lh "$VIDEO_PATH"
+
+      - name: Publish the original MP4 as a release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          RELEASE_TAG="perennial-portraits-trailer-2026-12-31"
+          VIDEO_PATH="/tmp/perennial-trailer/perennial-portraits-trailer.mp4"
+          gh release create "$RELEASE_TAG" "$VIDEO_PATH" \
+            --title "Perennial Portraits Trailer" \
+            --notes "Original Perennial Portraits trailer. Uploaded without changing the film or soundtrack."
+          ASSET_SIZE="$(gh release view "$RELEASE_TAG" --json assets --jq '.assets[] | select(.name == "perennial-portraits-trailer.mp4") | .size')"
+          test "$ASSET_SIZE" -eq 125945634
+          echo "Verified release asset size: $ASSET_SIZE bytes"
