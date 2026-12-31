@@ -1,0 +1,38 @@
+name: Publish Perennial Portraits trailer revision 3
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/publish-perennial-trailer-v3.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Download latest trailer
+        env:
+          VIDEO_URL: "https://storage.googleapis.com/vidiq-user-videos/80bdde38-f34a-4774-981f-f199a806a3da/5145a207-4033-4806-a03e-1b5291303f42.mp4?GoogleAccessId=ai-proxy-20261001%40studious-pen-429.vid.io.iam.gserviceaccount.com&Expires=1799331823&Signature=AytQ2zbxlLFKlkpX7KT%2FD4Fwdzt0WLkHJFhAO70YTLsZLk4Fhru0n1R6AF0%2FIg0NdNMYmTY0TI4RGwBKNney1W8PTzsBmTK0Hq%2FUBIWZUoOPAQ0N%2BZrGUYjLePgeNtKqRjnXy1sicO14iKOmNLsmFb24YD8o%2FsnIeVidTrqpaxOgbNfcFcCYFB8nBBM%2F%2BEU02fpNodQmMwZyQPEholDNH5vP3vca3mTm0Ssy5InfnUjJsx%2BqJ6uUoKZRq7cEDwyOBbtPOD5OrBzRpr7vf2e89f%2BaoB6OarYv8ciHmi1lYZ97%2FNfZ1LzGskxAR4etOD9EjHQ%2B0YVeCZ3WTHYMZmL8tQ%3D%3D"
+          VIDEO_PATH: /tmp/perennial-portraits-trailer.mp4
+        run: |
+          curl --fail --location --retry 3 "$VIDEO_URL" --output "$VIDEO_PATH"
+          test -s "$VIDEO_PATH"
+          echo "Downloaded trailer size: $(stat -c%s "$VIDEO_PATH") bytes"
+          file "$VIDEO_PATH"
+
+      - name: Publish release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: perennial-portraits-trailer-revision-3-2026-12-31
+          VIDEO_PATH: /tmp/perennial-portraits-trailer.mp4
+        run: |
+          gh release create "$RELEASE_TAG" "$VIDEO_PATH" \
+            --title "Perennial Portraits Trailer - Revision 3" \
+            --notes "Latest revised Perennial Portraits trailer."
