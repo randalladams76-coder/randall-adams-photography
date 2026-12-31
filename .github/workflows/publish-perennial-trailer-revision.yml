@@ -14,6 +14,11 @@ jobs:
   publish-revised-trailer:
     runs-on: ubuntu-latest
     steps:
+      - name: Check out the website repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
       - name: Download the revised original trailer
         env:
           VIDEO_URL: "https://storage.googleapis.com/vidiq-user-videos/80bdde38-f34a-4774-981f-f199a806a3da/030b513e-d12f-429d-9e89-4f495d5ed54f.mp4?GoogleAccessId=ai-proxy-20261001%40studious-pen-429.vid.io.iam.gserviceaccount.com&Expires=1799329020&Signature=jlB2vl%2FegOred9YV1O5%2Bt%2FAMoe9FJ7MfJDiNa9qXMpynSG8zybCA8XvJcrAWuQDUJpvxEQ5zzz8U9oPNBNaXGVXsWlkfSYNOp3G18kmLvScovrZFRHySujk%2FG68GwKKG%2FsqzVkncdlgMQTR4k%2FzBr9iPfZ4f9bj9%2FinQbUiqhquJnILu%2FNnyao7BLlokLQjtaAoKNimEGEsXycFhO8GI5w9lY5RaD%2BM13NOhW1ddnror0EB%2B93n1bd2oVk7zDsqK3ADXVLDl6dQYD1wBoCrI4VELJKl5K41tSccMXA0KPndVYwiYZKhOJBOCplcQGoeNp%2Bem6NEEIedoCU3Q1rKTLg%3D%3D"
