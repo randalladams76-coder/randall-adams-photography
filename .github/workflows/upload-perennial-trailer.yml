@@ -1,0 +1,42 @@
+name: Upload Perennial Portraits trailer
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/upload-perennial-trailer.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  upload-video:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out website
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Download uploaded trailer
+        env:
+          VIDEO_URL: "https://storage.googleapis.com/vidiq-user-videos/80bdde38-f34a-4774-981f-f199a806a3da/b7b7f803-6b67-4cb1-9205-af8abb4fc626.mp4?GoogleAccessId=ai-proxy-20261001%40studious-pen-429.vid.io.iam.gserviceaccount.com&Expires=1799312925&Signature=WivG4opfwcMuAAHM34dMgRHBBlgzG9rCp%2FrJ5FM8ntScJl5X8xfoZh6LTi1CbsMvasd6dExCdgl7uNeGZbc8sQMJq8Zk%2FI9kvG6LMX3smWMwMbXNtSeRRa%2FxREcyPNwfrr8hEZ9QN8r4XbwYwf2FZ2opRUz2mUc6FcjqDnHlp4TyEJ92AnadhNTUwt5xf63ssIEPV0xu5TGGoCOqugC2z2FJGCGeBVBV7uYMw5%2FW1z8B4%2F6r4vqhat%2BxJd9mW%2B%2B%2FQjog1dteRoVOJpbJpwslVnPFPTeytYya6pREzmgBMCT5YQsvlnYNrZzn2qudwW2oNJbSr2DvVMGckB5K%2BVYPew%3D%3D"
+        run: |
+          set -euo pipefail
+          mkdir -p videos
+          curl --fail --location --retry 3 --retry-delay 2 "$VIDEO_URL" -o videos/perennial-portraits-trailer.mp4
+          test -s videos/perennial-portraits-trailer.mp4
+          file videos/perennial-portraits-trailer.mp4
+          ls -lh videos/perennial-portraits-trailer.mp4
+          stat -c "Downloaded bytes: %s" videos/perennial-portraits-trailer.mp4
+
+      - name: Commit trailer to website repository
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add videos/perennial-portraits-trailer.mp4
+          git commit -m "Add Perennial Portraits trailer video"
+          git push origin HEAD:main
