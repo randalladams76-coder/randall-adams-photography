@@ -20,35 +20,37 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="gallery-pages.css">
+  <link rel="stylesheet" href="perennial-portraits.css">
+  <link rel="stylesheet" href="families.css">
 </head>
-<body>
+<body class="perennial-page families-page">
   <header class="gallery-page-header">
     <a class="brand" href="index.html#top" aria-label="Randall Adams Photography home"><span>RANDALL ADAMS</span><small>PHOTOGRAPHY</small></a>
     <nav aria-label="Gallery navigation"><a href="index.html#work">Portfolio</a><a href="journal.html">Journal</a><a href="index.html#contact">Enquiries ↗</a></nav>
   </header>
-  <main class="gallery-page-main">
-    <p class="gallery-page-kicker">THE PEOPLE YOU CALL HOME</p>
-    <h1 class="gallery-page-title">Families</h1>
-    <p class="gallery-page-intro">Family photographs made around closeness, character and the little moments that become more precious with time.</p>
-    <div class="gallery-page-grid family-gallery-grid">
-      <figure class="gallery-page-item"><button class="photo-button" data-full="family-of-four.jpg" aria-label="View studio family portrait"><img src="family-of-four.jpg" alt="Studio family portrait" loading="lazy"></button><figcaption>Studio family portrait</figcaption></figure>
-      <figure class="gallery-page-item"><button class="photo-button" data-full="sisters-black-white.jpg" aria-label="View portrait of two sisters"><img src="sisters-black-white.jpg" alt="Portrait of two sisters" loading="lazy"></button><figcaption>Portrait of two sisters</figcaption></figure>
-      <figure class="gallery-page-item"><button class="photo-button" data-full="family-hero.jpg" aria-label="View family together outdoors"><img src="family-hero.jpg" alt="Family together outdoors" loading="lazy"></button><figcaption>Family together outdoors</figcaption></figure>
-      <figure class="gallery-page-item"><button class="photo-button" data-full="celebration.jpg" aria-label="View a family celebration"><img src="celebration.jpg" alt="A family celebration" loading="lazy"></button><figcaption>A family celebration</figcaption></figure>
+  <main class="gallery-page-main pp-main families-main">
+    <!-- Add the new Families hero photograph inside this opening section. -->
+    <section class="pp-opening families-opening" aria-label="Families hero photograph" hidden>
+      <figure class="pp-opening-image families-hero">
+        <!-- New hero image will be added here. -->
+      </figure>
+    </section>
 
-      <figure class="gallery-page-item"><button class="photo-button" data-full="family-outdoor-bench-portrait.jpg" aria-label="View family portrait on a bench"><img src="family-outdoor-bench-portrait.jpg" alt="Family portrait together on a bench" loading="lazy"></button><figcaption>A moment together outdoors</figcaption></figure>
-      <figure class="gallery-page-item"><button class="photo-button" data-full="family-outdoor-portrait.jpg" aria-label="View family portrait outdoors"><img src="family-outdoor-portrait.jpg" alt="Family portrait outdoors among the trees" loading="lazy"></button><figcaption>Family portrait outdoors</figcaption></figure>
-      <figure class="gallery-page-item"><button class="photo-button" data-full="family-walking-together.jpg" aria-label="View family walking together"><img src="family-walking-together.jpg" alt="Family walking hand in hand" loading="lazy"></button><figcaption>Walking together</figcaption></figure>
-      <figure class="gallery-page-item"><button class="photo-button" data-full="family-portrait-close-together.jpg" aria-label="View close family portrait"><img src="family-portrait-close-together.jpg" alt="Family gathered close for a portrait" loading="lazy"></button><figcaption>Close together</figcaption></figure>
-      <figure class="gallery-page-item"><button class="photo-button" data-full="family-studio-portrait.jpg" aria-label="View studio family portrait"><img src="family-studio-portrait.jpg" alt="Family studio portrait" loading="lazy"></button><figcaption>Studio family portrait</figcaption></figure>
-      <figure class="gallery-page-item"><button class="photo-button" data-full="family-studio-black-and-white.jpg" aria-label="View black and white family portrait"><img src="family-studio-black-and-white.jpg" alt="Black and white family portrait" loading="lazy"></button><figcaption>In black and white</figcaption></figure>
-      <figure class="gallery-page-item"><button class="photo-button" data-full="mother-and-daughters-portrait.jpg" aria-label="View mother with her daughters"><img src="mother-and-daughters-portrait.jpg" alt="Mother sitting with her two daughters" loading="lazy"></button><figcaption>A mother and her daughters</figcaption></figure>
-      <figure class="gallery-page-item"><button class="photo-button" data-full="mother-and-daughter-black-and-white.jpg" aria-label="View mother and daughter portrait"><img src="mother-and-daughter-black-and-white.jpg" alt="Mother and daughter sharing a smile" loading="lazy"></button><figcaption>A quiet moment between mother and daughter</figcaption></figure>
-      <figure class="gallery-page-item"><button class="photo-button" data-full="family-outdoor-laughing.jpg" aria-label="View family laughing outdoors"><img src="family-outdoor-laughing.jpg" alt="Family laughing together outdoors" loading="lazy"></button><figcaption>Laughter in the open air</figcaption></figure>
-      <figure class="gallery-page-item"><button class="photo-button" data-full="family-walking-away.jpg" aria-label="View family walking away together"><img src="family-walking-away.jpg" alt="Parents walking with their child between them" loading="lazy"></button><figcaption>Side by side, step by step</figcaption></figure>
-      <figure class="gallery-page-item"><button class="photo-button" data-full="family-portrait-in-the-woods.jpg" aria-label="View family portrait in the woods"><img src="family-portrait-in-the-woods.jpg" alt="Family portrait in a wooded setting" loading="lazy"></button><figcaption>Among the trees</figcaption></figure>
-    </div>
-    <p class="gallery-page-note">This collection brings together selected family portraits. It will grow as more family sessions are added.</p>
+    <section class="pp-philosophy families-introduction" aria-labelledby="families-title">
+      <p class="gallery-page-kicker">FAMILY PHOTOGRAPHY</p>
+      <h1 class="pp-philosophy-statement" id="families-title">Families</h1>
+      <div class="pp-philosophy-copy">
+        <p class="families-intro-lead">Every family has its own way of being together.</p>
+        <p>I want family photographs to feel relaxed and personal, not like everyone has been placed into the same set of poses. I offer direction when needed, while leaving room for natural interaction, individual personalities and the moments that happen between photographs.</p>
+        <p>Whether we work in the studio or outdoors, my aim is to create a collection that feels like the people in it and gives everyone a reason to come back to these photographs.</p>
+      </div>
+      <a class="pp-text-link" href="index.html#contact">Enquire about a family session <span>↗</span></a>
+    </section>
+
+    <!-- New family photographs will be added in this gallery section. -->
+    <section class="pp-chapter pp-chapter-mixed families-gallery-section" aria-label="Family photograph gallery">
+      <p class="families-gallery-placeholder">A new collection of family photographs will be added here.</p>
+    </section>
     <div class="gallery-page-actions"><a href="index.html#work">← Back to selected work</a><a href="index.html#contact">Enquire about a session ↗</a></div>
   </main>
   <footer class="gallery-page-footer"><a href="index.html#top">RANDALL ADAMS PHOTOGRAPHY</a><span>CAPE TOWN, SOUTH AFRICA</span><div class="footer-social" aria-label="Social media"><a href="https://www.facebook.com/profile.php?id=100089716527592" target="_blank" rel="noopener noreferrer" aria-label="Visit Randall Adams Photography on Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.6 1.6-1.6h1.7V3.1c-.3 0-1.4-.1-2.6-.1-2.6 0-4.4 1.6-4.4 4.5v2.1H7v3.2h2.8V21h3.7z"/></svg></a><a href="https://www.instagram.com/randalladamsphotography/" target="_blank" rel="noopener noreferrer" aria-label="Visit Randall Adams Photography on Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.7" cy="6.6" r="1.1"/></svg></a></div></footer>

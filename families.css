@@ -1,0 +1,129 @@
+/* Families page: Perennial Portraits editorial opening and gallery styling */
+.families-page {
+  background: #17100d;
+  color: #eee2d1;
+}
+.families-page .gallery-page-header,
+.families-page .gallery-page-footer {
+  background: #17100d;
+}
+.families-main {
+  width: 100%;
+  max-width: none;
+  padding: 0 0 82px;
+  background: #17100d;
+  color: #eee2d1;
+}
+.families-opening {
+  display: block;
+  padding: clamp(28px, 4.2vw, 58px) 5% 0;
+}
+.families-hero {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+.families-hero img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  aspect-ratio: auto !important;
+  object-fit: contain !important;
+  object-position: center;
+  background: #211813;
+}
+.families-introduction {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: clamp(44px, 5.5vw, 72px) 8% 68px;
+  border: 0;
+  background: transparent;
+  text-align: center;
+}
+.families-introduction .gallery-page-kicker {
+  margin: 0;
+}
+.families-introduction .pp-philosophy-statement {
+  max-width: 920px;
+  margin: 0;
+  color: #eee2d1;
+}
+.families-introduction .pp-philosophy-copy {
+  max-width: 760px;
+  margin: 0;
+  color: #bca994;
+  font-size: clamp(14px, 1.15vw, 16px);
+  line-height: 1.95;
+  text-align: center;
+}
+.families-introduction .pp-philosophy-copy p {
+  margin: 0;
+}
+.families-introduction .pp-philosophy-copy p + p {
+  margin-top: 12px;
+}
+.families-introduction .families-intro-lead {
+  color: #eee2d1;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(18px, 2vw, 22px);
+}
+.families-introduction .pp-text-link {
+  margin-top: 2px;
+}
+.families-gallery-section {
+  padding-top: clamp(18px, 2.8vw, 34px);
+  padding-bottom: 34px;
+  text-align: center;
+}
+.families-gallery-placeholder {
+  margin: 0;
+  padding: 28px 12px;
+  color: #8e8174;
+  font-size: 11px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.families-main .gallery-page-actions {
+  margin-top: 12px;
+}
+@media (max-width: 900px) {
+  .families-opening {
+    padding-left: 4%;
+    padding-right: 4%;
+  }
+  .families-introduction {
+    padding-left: 7%;
+    padding-right: 7%;
+  }
+  .families-gallery-section {
+    padding-left: 7%;
+    padding-right: 7%;
+  }
+}
+@media (max-width: 620px) {
+  .families-opening {
+    padding: 28px 0 0;
+  }
+  .families-hero {
+    max-width: none;
+  }
+  .families-introduction {
+    gap: 18px;
+    padding: 42px 7% 50px;
+  }
+  .families-introduction .pp-philosophy-copy {
+    font-size: 14px;
+  }
+  .families-gallery-section {
+    padding: 18px 6% 18px;
+  }
+  .families-gallery-placeholder {
+    font-size: 10px;
+    line-height: 1.8;
+  }
+}
