@@ -127,3 +127,12 @@
     line-height: 1.8;
   }
 }
+
+
+/* Stories & Celebrations: show gallery images immediately; no reveal flash */
+.stories-page .gallery-page-grid.motion-ready .gallery-page-item,
+.stories-page .gallery-page-grid.motion-ready .gallery-page-item.is-visible {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
