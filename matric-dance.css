@@ -115,3 +115,12 @@
     padding: 18px 6% 18px;
   }
 }
+
+
+/* Matric Dance: prevent gallery reveal flash while images load */
+.matric-page .gallery-page-grid.motion-ready .gallery-page-item,
+.matric-page .gallery-page-grid.motion-ready .gallery-page-item.is-visible {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
